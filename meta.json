@@ -1,0 +1,19 @@
+{
+  "title": "Exam Retake Prep: CHEM 1A",
+  "author": "Dr. Dan (ItsDrDan)",
+  "course": "CHEM 1A",
+  "description": "Private-link exam retake practice for Dr. Dan's CHEM 1A students.",
+  "status": "working",
+  "display": false,
+  "kind": "not a study game: keep off the Study Hub and the FCC-Chem/tools catalog",
+  "provides": [
+    {
+      "what": "Floating reference Book + TI-36X-style calculator",
+      "where": "examtools.js + examtools.css"
+    },
+    {
+      "what": "Guided VSEPR, hybridization and MO labs",
+      "where": "bondlab.js + bondlab.css"
+    }
+  ]
+}
