@@ -1,7 +1,7 @@
 // Regression check for the CHEM 1A retake game. Contains no exam content.
 const fs=require('fs'),path=require('path');const {JSDOM,VirtualConsole}=require('jsdom');
 const N=+process.argv[2]||200;
-const NAMES=['G','EXAMS','renderQ','wireInteractive','gradeQ','gradePart','config','cfgStr','nobleStr','countAtoms','molarMass','BANKQ','bankSec','bankToQ','bankPool','state','RDX','LIM','NEUT','TITR','CONS','HFR','HF_','HESS','BER','BE_','LINES','RESQ','VSP','MOS','moFill','FICT','STRUCTS','IES','TYPE_NAMES','secFor','buildMock','poolFor'];
+const NAMES=['numVal','stripUnit','G','EXAMS','renderQ','wireInteractive','gradeQ','gradePart','config','cfgStr','nobleStr','countAtoms','molarMass','BANKQ','bankSec','bankToQ','bankPool','state','RDX','LIM','NEUT','TITR','CONS','HFR','HF_','HESS','BER','BE_','LINES','RESQ','VSP','MOS','moFill','FICT','STRUCTS','IES','TYPE_NAMES','secFor','buildMock','poolFor'];
 let html=fs.readFileSync(path.join(__dirname,'../../index.html'),'utf8').replace(/<script src="https?:[^"]*"[^>]*><\/script>/g,'').replace(/<script src="(book-data|examtools|bondlab)\.js"><\/script>/g,'');
 html=html.replace(/<\/script>(?![\s\S]*<\/script>)/,`;window.__X={${NAMES.map(n=>`${n}:typeof ${n}!=='undefined'?${n}:undefined`).join(',')}}</script>`);
 const errs=[],vc=new VirtualConsole();vc.on('jsdomError',e=>errs.push(String(e.message||e)));
@@ -35,5 +35,7 @@ function EXAMSsec(e,s){return X.EXAMS[e].sections.some(x=>x[0]===s)}
 let bn=0;for(const b of X.BANKQ){const e=[1,2,3].find(x=>X.bankSec(x,b));if(!e){bad('bank','no section '+b.id);continue}bn++;const q=X.bankToQ(b,e);if(q.parts[0].ans<0)bad('bank','key missing '+b.id);if(q.parts[0].opts.some((o,i)=>i!==q.parts[0].ans&&!q.parts[0].why[i]))bad('bank','missing why '+b.id)}
 for(const e of [1,2,3])for(const [s] of X.EXAMS[e].sections)if(!X.poolFor(e).some(t=>X.secFor(e,t)===s))bad('topics',`exam ${e} ${s} empty`);
 for(const e of [1,2,3])for(const t of X.poolFor(e))if(!X.TYPE_NAMES[t])bad('names',t);
+/* units typed after the number, including units with powers (s⁻¹, s^-1, 1/s, J·s) */
+for(const [u,v] of [['5.64 × 10^14 s^-1',5.64e14],['5.64 × 10^14 s⁻¹',5.64e14],['5.64×10^14s^-1',5.64e14],['5.64 x 10^14 1/s',5.64e14],['3.46 × 10^6 m s^-1',3.46e6],['6.02 x 10^23 mol^-1',6.02e23],['6.626e-34 J s',6.626e-34],['6.626 × 10^-34 J·s',6.626e-34],['2.70 g/cm^3',2.7],['2.0 × 10⁻³ mol',2e-3],['-92 kJ/mol',-92],['1.5E-4 M',1.5e-4],['6.02x10^23',6.02e23],['12.30 mL',12.3],['40.0%',40]]){const got=X.numVal(X.stripUnit(u));if(!(Math.abs(got-v)<=Math.abs(v)*1e-9))bad('unit',`${u} read as ${got}`)}
 console.log(`${Object.keys(X.G).length} generators × ${N}, ${bn} bank questions, 3 mock exams`);
 if(fails.length){console.log(fails.join('\n'));if(fails.n)console.log('...more',fails.n);process.exit(1)}console.log('ALL PASS');process.exit(0);   /* the page's timers would keep node running */
